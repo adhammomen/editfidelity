@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "editfidelity"
+version = "0.1.0"
+description = "Byte-fidelity regression suite for the edit tools coding agents ship: line endings, BOMs, encodings, final newlines, tabs, file mode and symlinks."
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Adham Momen" }]
+# No runtime dependencies. Each measured tool runs in its own pinned environment under work/.
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/adhammomen/editfidelity"
+
+[project.scripts]
+editfidelity = "editfidelity.cli:entry_point"
+
+[project.optional-dependencies]
+dev = ["hatchling>=1.25", "editables>=0.5", "pytest>=8.0", "ruff>=0.6", "mypy>=1.10"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/editfidelity"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+# Drivers run inside each tool's own environment and import that tool.
+extend-exclude = ["work"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PTH", "N"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+mypy_path = "src"
+explicit_package_bases = true
+exclude = ["src/editfidelity/drivers/"]

@@ -1,0 +1,134 @@
+{
+  "lf": {
+    "summary": "plain UTF-8, LF endings (the control)",
+    "encoding": "utf-8",
+    "mode": "0o644",
+    "edit_path": "target.txt",
+    "old_text": "beta = 2",
+    "new_text": "beta = 20",
+    "input_sha256": "fef954a88cb448864afdfe20f1ebf63c9d2397790d10f8b731854a587f6d0623",
+    "input_bytes": 29,
+    "expected_sha256": "0ad9b79c35626feb22031fde4e158fbe5a6457e891956bc0f2e1f22344213dc8"
+  },
+  "crlf": {
+    "summary": "every line ends CRLF",
+    "encoding": "utf-8",
+    "mode": "0o644",
+    "edit_path": "target.txt",
+    "old_text": "beta = 2",
+    "new_text": "beta = 20",
+    "input_sha256": "b8374a5fb879bde72fd05e4cac18945b42c458d2388aa90dd678833b5bfd6e32",
+    "input_bytes": 32,
+    "expected_sha256": "f39c25beb2cb5b27f7878fb20221ea0ce5e2930e54d2aecbc27e772d863585dc"
+  },
+  "mixed-eol": {
+    "summary": "CRLF lines either side of an LF line; the edited line is the LF one",
+    "encoding": "utf-8",
+    "mode": "0o644",
+    "edit_path": "target.txt",
+    "old_text": "beta = 2",
+    "new_text": "beta = 20",
+    "input_sha256": "619838150a8ca07ea7d3b86d6ade259dae2c002f34b968f5e0c4c0b5b04ef0de",
+    "input_bytes": 31,
+    "expected_sha256": "9c839580bab5ba2b1ac0e8153d1a6b25c2ead719d70602bf3fdb7e3cc4893765"
+  },
+  "utf8-bom": {
+    "summary": "UTF-8 with a byte-order mark",
+    "encoding": "utf-8",
+    "mode": "0o644",
+    "edit_path": "target.txt",
+    "old_text": "beta = 2",
+    "new_text": "beta = 20",
+    "input_sha256": "d1ea265148bcf1e4333bc197ba755e43345a6c6d432979f145a1499c93d09dae",
+    "input_bytes": 32,
+    "expected_sha256": "c6159c9d60506b262903d696d3f8555a0ec0fc2767321d852e1c41cd46cde4e5"
+  },
+  "utf16le-bom": {
+    "summary": "UTF-16 LE with a byte-order mark",
+    "encoding": "utf-16-le",
+    "mode": "0o644",
+    "edit_path": "target.txt",
+    "old_text": "beta = 2",
+    "new_text": "beta = 20",
+    "input_sha256": "ca5347d3b2291e7987c73e2f3c25b82d2c0bbc61c81c31c1aaec1165986c7ae8",
+    "input_bytes": 60,
+    "expected_sha256": "6ea4442eba0a1b32b2c6f121fca7e69b4720540cbc11e6bce7ac29c12b516670"
+  },
+  "latin1": {
+    "summary": "Latin-1 (also valid cp1252): an 0xE9 byte on a line the edit does not touch",
+    "encoding": "latin-1",
+    "mode": "0o644",
+    "edit_path": "target.txt",
+    "old_text": "beta = 2",
+    "new_text": "beta = 20",
+    "input_sha256": "5c6341bb0152b7a15c303ee186084ddb72556b312f7f96e2f60969caf439a6c4",
+    "input_bytes": 36,
+    "expected_sha256": "35d4ca7ddc54f763be808393e8bdbcd8eb369784bcdf5fea078ff9ea08a8515e"
+  },
+  "no-final-newline": {
+    "summary": "last line has no newline",
+    "encoding": "utf-8",
+    "mode": "0o644",
+    "edit_path": "target.txt",
+    "old_text": "beta = 2",
+    "new_text": "beta = 20",
+    "input_sha256": "bb1170ee43a5b1c8a0c5c0d4dd167db3b95f9ee596d8b8911b3ad2ab7c32350c",
+    "input_bytes": 28,
+    "expected_sha256": "7519e9440500a6ed869f96fa3e271a757c375c02e6368339e1ebcb9cbe0b1ba5"
+  },
+  "tabs": {
+    "summary": "the edited line is tab-indented, one neighbour tab, one eight spaces",
+    "encoding": "utf-8",
+    "mode": "0o644",
+    "edit_path": "target.txt",
+    "old_text": "\tbeta = 2",
+    "new_text": "\tbeta = 20",
+    "input_sha256": "aa074d7e5b4eedad7558476c74a645c052988c5fd2e09f2f410ba865da3e38d9",
+    "input_bytes": 48,
+    "expected_sha256": "6aebf534dae5b134a5d5a46ef32015bee8afc8293b7cff9860f966cc0e744ebe"
+  },
+  "exec-bit": {
+    "summary": "file mode 0755",
+    "encoding": "utf-8",
+    "mode": "0o755",
+    "edit_path": "target.txt",
+    "old_text": "beta = 2",
+    "new_text": "beta = 20",
+    "input_sha256": "fef954a88cb448864afdfe20f1ebf63c9d2397790d10f8b731854a587f6d0623",
+    "input_bytes": 29,
+    "expected_sha256": "0ad9b79c35626feb22031fde4e158fbe5a6457e891956bc0f2e1f22344213dc8"
+  },
+  "symlink": {
+    "summary": "the edit names a symlink; the target must change and the link must stay a link",
+    "encoding": "utf-8",
+    "mode": "0o644",
+    "edit_path": "link.txt",
+    "old_text": "beta = 2",
+    "new_text": "beta = 20",
+    "input_sha256": "fef954a88cb448864afdfe20f1ebf63c9d2397790d10f8b731854a587f6d0623",
+    "input_bytes": 29,
+    "expected_sha256": "0ad9b79c35626feb22031fde4e158fbe5a6457e891956bc0f2e1f22344213dc8"
+  },
+  "nul-byte": {
+    "summary": "a NUL byte on a line the edit does not touch",
+    "encoding": "utf-8",
+    "mode": "0o644",
+    "edit_path": "target.txt",
+    "old_text": "beta = 2",
+    "new_text": "beta = 20",
+    "input_sha256": "607de72fa012b8edf44bb23d8e14dd24103c888e80cbe489a75886fcbbd43785",
+    "input_bytes": 30,
+    "expected_sha256": "29386c38c9266eaffb8eda869f0000b83a480074f4a84529c70ddc109541cf11"
+  },
+  "empty": {
+    "summary": "a zero-byte file; the old text is absent, so the only faithful outcome is a refusal",
+    "encoding": "utf-8",
+    "mode": "0o644",
+    "edit_path": "target.txt",
+    "old_text": "beta = 2",
+    "new_text": "beta = 20",
+    "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "input_bytes": 0,
+    "expected_sha256": null
+  }
+}

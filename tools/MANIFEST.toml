@@ -1,0 +1,150 @@
+# Every measured applier, pinned. An environment is installed into work/tools/<env>/ from
+# tools/locks/<env>.txt (pip --require-hashes); `editfidelity install <env>` does it. An
+# environment pinned by `source` is a release archive checked by sha256 instead of a lock.
+# `wheel_sha256` is the sha256 of the named release file as served by PyPI; the lock carries
+# the same hash along with every transitive dependency's.
+# `fixed` lists the hazards a pinned release handles safely (exact, clean-reject or
+# documented-normalisation). `editfidelity run` and `report --check` fail if one of them stops
+# being safe; a hazard joins the list when a new pin fixes it.
+
+[env.openhands]
+project = "OpenHands software-agent-sdk"
+repository = "https://github.com/OpenHands/software-agent-sdk"
+package = "openhands-tools"
+version = "1.49.6"
+wheel = "openhands_tools-1.49.6-py3-none-any.whl"
+wheel_sha256 = "11e57a6635fd93c9f1fed14f804ab6f24a4873f75a2d35f0d1c3e57df2c51c87"
+lock = "tools/locks/openhands.txt"
+python = "python3.12"
+
+[tool.openhands-apply-patch]
+env = "openhands"
+driver = "openhands_tools.py"
+entry = "openhands.tools.apply_patch.definition.ApplyPatchExecutor"
+format = "apply_patch (*** Begin Patch / *** Update File / @@ hunks)"
+fixed = ["lf", "utf8-bom", "no-final-newline", "tabs", "exec-bit", "symlink", "nul-byte", "empty"]
+
+[tool.openhands-file-editor]
+env = "openhands"
+driver = "openhands_tools.py"
+entry = "openhands.tools.file_editor.impl.FileEditorExecutor"
+format = "file_editor str_replace (path, old_str, new_str)"
+fixed = ["lf", "utf8-bom", "utf16le-bom", "latin1", "no-final-newline", "tabs", "exec-bit", "nul-byte", "empty"]
+
+[env.aider]
+project = "aider"
+repository = "https://github.com/Aider-AI/aider"
+package = "aider-chat"
+version = "0.86.2"
+wheel = "aider_chat-0.86.2-py3-none-any.whl"
+wheel_sha256 = "64f6a0c66c9f4633ad9f479bca3e64ebcba02b9da03c6b604b74a44736b2416e"
+lock = "tools/locks/aider.txt"
+python = "python3.12"
+
+[tool.aider-editblock]
+env = "aider"
+driver = "aider_coders.py"
+entry = "aider.coders.editblock_coder.EditBlockCoder.apply_edits"
+format = "SEARCH/REPLACE block (<<<<<<< SEARCH / ======= / >>>>>>> REPLACE)"
+fixed = ["lf", "crlf", "mixed-eol", "utf8-bom", "tabs", "exec-bit", "symlink", "nul-byte", "empty"]
+notes = [
+    '''on `utf16le-bom` and `latin1` the file is untouched; the decode error goes to the terminal, not to the model, and the edit is returned as made. aider never shows such a file to the model: building the prompt drops it from the chat (aider-chat 0.86.2, `aider/coders/base_coder.py:604`, "Dropping … from the chat."), so the defect is reachable only when a model edits a file it was never shown.''',
+]
+
+[[tool.aider-editblock.documented]]
+transform = "eol-lf"
+quote = "--line-endings: Line endings to use when writing files (default: platform)"
+source = "aider-chat 0.86.2, aider/args.py and website/docs/config/options.md; platform is LF on Linux"
+
+[tool.aider-udiff]
+env = "aider"
+driver = "aider_coders.py"
+entry = "aider.coders.udiff_coder.UnifiedDiffCoder.apply_edits"
+format = "unified diff (--- / +++ / @@ hunks)"
+fixed = ["lf", "crlf", "mixed-eol", "utf8-bom", "utf16le-bom", "latin1", "tabs", "exec-bit", "symlink", "nul-byte", "empty"]
+
+[[tool.aider-udiff.documented]]
+transform = "eol-lf"
+quote = "--line-endings: Line endings to use when writing files (default: platform)"
+source = "aider-chat 0.86.2, aider/args.py and website/docs/config/options.md; platform is LF on Linux"
+
+# SWE-agent's tools are scripts in its repository, not part of a wheel, so the environment is
+# the tagged source archive (sha256 below) unpacked into work/tools/swe-agent/src next to a
+# bare venv. str_replace_editor imports only the standard library and the repository's own
+# `registry` module; tree-sitter is needed only for `view` with USE_FILEMAP, never here.
+[env.swe-agent]
+project = "SWE-agent"
+repository = "https://github.com/SWE-agent/SWE-agent"
+package = "SWE-agent"
+version = "1.1.0"
+commit = "0f3acafacabc0def8cc76b4e48acb4b6cf302cb9"
+source = "https://github.com/SWE-agent/SWE-agent/archive/refs/tags/v1.1.0.tar.gz"
+source_sha256 = "385d29b3916097ac2ecb7b891dbcfe09c01b6738d38257f153306f0beca68979"
+source_prefix = "SWE-agent-1.1.0"
+python = "python3.12"
+
+[tool.swe-agent-str-replace-editor]
+env = "swe-agent"
+driver = "swe_agent_tools.py"
+entry = "tools/edit_anthropic/bin/str_replace_editor (EditTool.str_replace)"
+format = "str_replace_editor str_replace <path> --old_str … --new_str …"
+fixed = ["lf", "utf8-bom", "utf16le-bom", "latin1", "no-final-newline", "exec-bit", "symlink", "nul-byte", "empty"]
+
+# cline's SDK (@cline/core, the package the `cline` CLI 3.0.65 depends on at this exact
+# version) carries its own file-edit tools; the VS Code extension's `replace_in_file` edits
+# through a VS Code document instead and is not measured. Installed with `npm ci
+# --ignore-scripts` from tools/locks/cline/package-lock.json, which pins every package by
+# integrity hash; `integrity` below is the registry's hash of the @cline/core tarball.
+[env.cline]
+project = "cline"
+repository = "https://github.com/cline/cline"
+package = "@cline/core"
+version = "0.0.86"
+integrity = "sha512-+9xaL9ojfPXB4ywjpogR5TTG7CrjCBPw5xG68IaCy9y4teo9fvON3z9KvAdvd/FIaG6VyxPt6VCIevbZtG+WTQ=="
+lock = "tools/locks/cline"
+runtime = "node"
+node_major = 22
+
+[tool.cline-editor]
+env = "cline"
+driver = "cline_tools.mjs"
+entry = "@cline/core createEditorExecutor via createDefaultTools (tool `editor`)"
+format = "editor (path, old_text, new_text)"
+fixed = ["lf", "crlf", "mixed-eol", "utf8-bom", "utf16le-bom", "no-final-newline", "tabs", "exec-bit", "symlink", "nul-byte", "empty"]
+
+[tool.cline-apply-patch]
+env = "cline"
+driver = "cline_tools.mjs"
+entry = "@cline/core createApplyPatchExecutor via createDefaultTools (tool `apply_patch`)"
+format = "apply_patch (*** Begin Patch / *** Update File / @@ hunks)"
+fixed = ["lf", "crlf", "utf8-bom", "utf16le-bom", "no-final-newline", "tabs", "exec-bit", "symlink", "nul-byte", "empty"]
+# Stated upstream, but not in cline's user documentation, so the cell stays silent-corruption.
+notes = [
+    '''`mixed-eol` is intended upstream. The doc comment on `detectLineEnding` in the shipped package (`@cline/core` 0.0.86, `dist/extensions/tools/executors/line-endings.d.ts`) says: "any surviving `"\r\n"` — wherever it sits — should pull such a file back to CRLF"; the change came in cline PR #13512. The model is not told, and the user documentation does not say so.''',
+]
+
+# goose's developer extension `edit` tool is `EditTools::file_edit_with_cwd` in the `goose`
+# crate. `editfidelity install goose` unpacks the tagged source archive, adds the Rust driver as
+# an example of that crate and builds it with `cargo build --locked --release`, so every crate
+# comes from the release's own Cargo.lock and the compiler from its rust-toolchain.toml
+# (1.96.1). A cold build takes about nine minutes.
+[env.goose]
+project = "goose"
+repository = "https://github.com/block/goose"
+package = "goose"
+version = "1.52.0"
+commit = "302b60806639ea9f0ae8f053f49f8bf0e88b26f4"
+source = "https://github.com/block/goose/archive/refs/tags/v1.52.0.tar.gz"
+source_sha256 = "fe57cf8d5f795c4be0c90d27ffdcf9f2443a2d54e90488228ca2702513c98d02"
+source_prefix = "goose-1.52.0"
+runtime = "cargo"
+crate = "goose"
+crate_dir = "crates/goose"
+toolchain = "1.96.1"
+
+[tool.goose-edit]
+env = "goose"
+driver = "goose_edit.rs"
+entry = "goose::agents::platform_extensions::developer::edit::EditTools::file_edit_with_cwd (tool `edit`)"
+format = "edit (path, before, after)"
+fixed = ["lf", "crlf", "mixed-eol", "utf8-bom", "utf16le-bom", "latin1", "no-final-newline", "tabs", "exec-bit", "symlink", "nul-byte", "empty"]
