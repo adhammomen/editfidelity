@@ -133,11 +133,11 @@ def test_repository_url_has_one_source_of_truth() -> None:
 def test_readme_names_every_measured_tool_version() -> None:
     readme = _readme()
     for release in (
-        "openhands-tools 1.49.6",
+        "openhands-tools 1.68.0",
         "aider-chat 0.86.2",
         "SWE-agent 1.1.0",
-        "@cline/core 0.0.86",
-        "goose 1.52.0",
+        "@cline/core 0.2.2",
+        "goose 1.63.0",
     ):
         assert release in readme, release
 

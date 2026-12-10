@@ -3,6 +3,6 @@
   "private": true,
   "description": "Pinned environment for measuring cline's SDK file-edit tools. Installed with npm ci --ignore-scripts.",
   "dependencies": {
-    "@cline/core": "0.0.86"
+    "@cline/core": "0.2.2"
   }
 }

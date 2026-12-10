@@ -11,9 +11,9 @@
 project = "OpenHands software-agent-sdk"
 repository = "https://github.com/OpenHands/software-agent-sdk"
 package = "openhands-tools"
-version = "1.49.6"
-wheel = "openhands_tools-1.49.6-py3-none-any.whl"
-wheel_sha256 = "11e57a6635fd93c9f1fed14f804ab6f24a4873f75a2d35f0d1c3e57df2c51c87"
+version = "1.68.0"
+wheel = "openhands_tools-1.68.0-py3-none-any.whl"
+wheel_sha256 = "d6f7802b6dd0900a37b5d98b1a12e3b97ef52e0f4e198fa7b794084d5c636dea"
 lock = "tools/locks/openhands.txt"
 python = "python3.12"
 
@@ -22,14 +22,14 @@ env = "openhands"
 driver = "openhands_tools.py"
 entry = "openhands.tools.apply_patch.definition.ApplyPatchExecutor"
 format = "apply_patch (*** Begin Patch / *** Update File / @@ hunks)"
-fixed = ["lf", "utf8-bom", "no-final-newline", "tabs", "exec-bit", "symlink", "nul-byte", "empty"]
+fixed = ["lf", "crlf", "utf8-bom", "utf16le-bom", "latin1", "no-final-newline", "tabs", "exec-bit", "symlink", "nul-byte", "empty"]
 
 [tool.openhands-file-editor]
 env = "openhands"
 driver = "openhands_tools.py"
 entry = "openhands.tools.file_editor.impl.FileEditorExecutor"
 format = "file_editor str_replace (path, old_str, new_str)"
-fixed = ["lf", "utf8-bom", "utf16le-bom", "latin1", "no-final-newline", "tabs", "exec-bit", "nul-byte", "empty"]
+fixed = ["lf", "crlf", "utf8-bom", "utf16le-bom", "latin1", "no-final-newline", "tabs", "exec-bit", "symlink", "nul-byte", "empty"]
 
 [env.aider]
 project = "aider"
@@ -90,7 +90,7 @@ entry = "tools/edit_anthropic/bin/str_replace_editor (EditTool.str_replace)"
 format = "str_replace_editor str_replace <path> --old_str … --new_str …"
 fixed = ["lf", "utf8-bom", "utf16le-bom", "latin1", "no-final-newline", "exec-bit", "symlink", "nul-byte", "empty"]
 
-# cline's SDK (@cline/core, the package the `cline` CLI 3.0.65 depends on at this exact
+# cline's SDK (@cline/core, the package the `cline` CLI 3.0.76 depends on at this exact
 # version) carries its own file-edit tools; the VS Code extension's `replace_in_file` edits
 # through a VS Code document instead and is not measured. Installed with `npm ci
 # --ignore-scripts` from tools/locks/cline/package-lock.json, which pins every package by
@@ -99,8 +99,8 @@ fixed = ["lf", "utf8-bom", "utf16le-bom", "latin1", "no-final-newline", "exec-bi
 project = "cline"
 repository = "https://github.com/cline/cline"
 package = "@cline/core"
-version = "0.0.86"
-integrity = "sha512-+9xaL9ojfPXB4ywjpogR5TTG7CrjCBPw5xG68IaCy9y4teo9fvON3z9KvAdvd/FIaG6VyxPt6VCIevbZtG+WTQ=="
+version = "0.2.2"
+integrity = "sha512-8itKxSkfy5XEGXXw4hEaK4fmO6cPTQA6m3HDJkdEk/br/4G9wMCPfNvvouxBZp5xJPXO+5r149H3v1C16121pg=="
 lock = "tools/locks/cline"
 runtime = "node"
 node_major = 22
@@ -120,31 +120,34 @@ format = "apply_patch (*** Begin Patch / *** Update File / @@ hunks)"
 fixed = ["lf", "crlf", "utf8-bom", "utf16le-bom", "no-final-newline", "tabs", "exec-bit", "symlink", "nul-byte", "empty"]
 # Stated upstream, but not in cline's user documentation, so the cell stays silent-corruption.
 notes = [
-    '''`mixed-eol` is intended upstream. The doc comment on `detectLineEnding` in the shipped package (`@cline/core` 0.0.86, `dist/extensions/tools/executors/line-endings.d.ts`) says: "any surviving `"\r\n"` — wherever it sits — should pull such a file back to CRLF"; the change came in cline PR #13512. The model is not told, and the user documentation does not say so.''',
+    '''`mixed-eol` is intended upstream. The doc comment on `detectLineEnding` in the shipped package (`@cline/core` 0.2.2, `dist/extensions/tools/executors/line-endings.d.ts`) says: "any surviving `"\r\n"` — wherever it sits — should pull such a file back to CRLF"; the change came in cline PR #13512. The model is not told, and the user documentation does not say so.''',
 ]
 
-# goose's developer extension `edit` tool is `EditTools::file_edit_with_cwd` in the `goose`
-# crate. `editfidelity install goose` unpacks the tagged source archive, adds the Rust driver as
+# goose's developer extension `edit` tool is `DeveloperClient::call_tool` with the name `edit`,
+# which hands the parsed arguments to `EditTools::file_edit_with_cwd` in the `goose` crate (the
+# `edit` module is private since 1.63.0, so the driver calls the extension's public entry point).
+# `editfidelity install goose` unpacks the tagged source archive, adds the Rust driver as
 # an example of that crate and builds it with `cargo build --locked --release`, so every crate
 # comes from the release's own Cargo.lock and the compiler from its rust-toolchain.toml
-# (1.96.1). A cold build takes about nine minutes.
+# (1.99.0). A cold build took about nine minutes for 1.52.0 and 21 minutes
+# for 1.63.0 at three jobs on a loaded machine.
 [env.goose]
 project = "goose"
 repository = "https://github.com/block/goose"
 package = "goose"
-version = "1.52.0"
-commit = "302b60806639ea9f0ae8f053f49f8bf0e88b26f4"
-source = "https://github.com/block/goose/archive/refs/tags/v1.52.0.tar.gz"
-source_sha256 = "fe57cf8d5f795c4be0c90d27ffdcf9f2443a2d54e90488228ca2702513c98d02"
-source_prefix = "goose-1.52.0"
+version = "1.63.0"
+commit = "b36eb94b2627949b741a07834646bb6b41717061"
+source = "https://github.com/block/goose/archive/refs/tags/v1.63.0.tar.gz"
+source_sha256 = "30edca24e78d1f656249e2c232ecef3b579e60982ef8cfad9e6d1abf891f6683"
+source_prefix = "goose-1.63.0"
 runtime = "cargo"
 crate = "goose"
 crate_dir = "crates/goose"
-toolchain = "1.96.1"
+toolchain = "1.99.0"
 
 [tool.goose-edit]
 env = "goose"
 driver = "goose_edit.rs"
-entry = "goose::agents::platform_extensions::developer::edit::EditTools::file_edit_with_cwd (tool `edit`)"
+entry = "goose::agents::platform_extensions::developer::DeveloperClient::call_tool (tool `edit`, into EditTools::file_edit_with_cwd)"
 format = "edit (path, before, after)"
 fixed = ["lf", "crlf", "mixed-eol", "utf8-bom", "utf16le-bom", "latin1", "no-final-newline", "tabs", "exec-bit", "symlink", "nul-byte", "empty"]

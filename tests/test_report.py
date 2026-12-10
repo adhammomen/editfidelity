@@ -121,7 +121,7 @@ def test_report_check_goes_red_when_the_matrix_is_edited_by_hand(
     root = _copy_root(tmp_path)
     monkeypatch.chdir(root)
     matrix = root / report.MATRIX
-    matrix.write_text(matrix.read_text().replace("**crash**", "exact", 1))
+    matrix.write_text(matrix.read_text().replace("**silent-corruption**", "exact", 1))
     assert main(["report", "--check"]) == 1
 
 
@@ -129,8 +129,8 @@ def test_every_pinned_release_names_its_pin_and_notes_reach_the_matrix(
     cells: list[dict[str, Any]], manifest: dict[str, Any]
 ) -> None:
     text = report.render(cells, manifest)
-    assert "npm lockfile; tarball integrity `sha512-+9xaL9ojfPXB4ywj…`" in text
-    assert "git `302b60806639`" in text
+    assert "npm lockfile; tarball integrity `sha512-8itKxSkfy5XEGXXw…`" in text
+    assert "git `b36eb94b2627`" in text
     assert "- `cline-apply-patch`: `mixed-eol` is intended upstream" in text
 
 
@@ -165,7 +165,7 @@ def test_report_check_goes_red_on_a_class_its_hashes_contradict(
     monkeypatch.chdir(root)
     cells = report.load_cells(root)
     cell = next(
-        c for c in cells if (c["tool"], c["hazard"]) == ("openhands-file-editor", "symlink")
+        c for c in cells if (c["tool"], c["hazard"]) == ("openhands-file-editor", "mixed-eol")
     )
     cell.update({"class": cls.EXACT, "differences": []})
     report.write_cells(root, cells)
@@ -173,12 +173,12 @@ def test_report_check_goes_red_on_a_class_its_hashes_contradict(
     text = manifest_path.read_text()
     marker = "[tool.openhands-file-editor]"
     head, tail = text.split(marker)
-    tail = tail.replace('fixed = ["lf"', 'fixed = ["symlink", "lf"', 1)
+    tail = tail.replace('fixed = ["lf"', 'fixed = ["mixed-eol", "lf"', 1)
     manifest_path.write_text(head + marker + tail)
     assert main(["report"]) == 0
     assert report.fixed_violations(cells, load_manifest(root)) == []
     assert main(["report", "--check"]) == 1
-    assert "openhands-file-editor / symlink: exact but the observed bytes are not the" in (
+    assert "openhands-file-editor / mixed-eol: exact but the observed bytes are not the" in (
         capsys.readouterr().err
     )
 
@@ -192,7 +192,7 @@ def test_inconsistent_names_each_contradiction(
     lie = pick[("goose-edit", "lf")]
     lie["input_sha256"] = "0" * 64
     crash = pick[("openhands-apply-patch", "latin1")]
-    crash["reported"] = "error"
+    crash.update({"class": cls.CRASH, "reported": "error"})
     doc = pick[("aider-udiff", "crlf")]
     doc["documented"] = {**doc["documented"], "quote": "we always write LF"}
     silent = pick[("swe-agent-str-replace-editor", "tabs")]

@@ -14,15 +14,15 @@ On a crash, (agent step: ...) gives what the host agent's own step made of it.
 | hazard | `openhands-apply-patch` | `openhands-file-editor` | `aider-editblock` | `aider-udiff` | `swe-agent-str-replace-editor` | `cline-editor` | `cline-apply-patch` | `goose-edit` |
 |---|---|---|---|---|---|---|---|---|
 | `lf` | exact | exact | exact | exact | exact | exact | exact | exact |
-| `crlf` | **silent-corruption** † | **silent-corruption** † | documented-normalisation | documented-normalisation | **silent-corruption** † | exact | exact | exact |
+| `crlf` | exact | exact | documented-normalisation | documented-normalisation | **silent-corruption** † | exact | exact | exact |
 | `mixed-eol` | **silent-corruption** † | **silent-corruption** † | documented-normalisation | documented-normalisation | **silent-corruption** † | exact | **silent-corruption** † | exact |
 | `utf8-bom` | clean-reject | exact | clean-reject | exact | exact | exact | exact | exact |
-| `utf16le-bom` | **crash** † (agent step: error) | exact | **silent-corruption** † | clean-reject | clean-reject | clean-reject | clean-reject | clean-reject |
-| `latin1` | **crash** † (agent step: error) | exact | **silent-corruption** † | clean-reject | exact | **silent-corruption** † | **silent-corruption** † | clean-reject |
+| `utf16le-bom` | clean-reject | exact | **silent-corruption** † | clean-reject | clean-reject | clean-reject | clean-reject | clean-reject |
+| `latin1` | clean-reject | exact | **silent-corruption** † | clean-reject | exact | **silent-corruption** † | **silent-corruption** † | clean-reject |
 | `no-final-newline` | exact | exact | **silent-corruption** † | **silent-corruption** † | exact | exact | exact | exact |
 | `tabs` | exact | exact | exact | exact | **silent-corruption** † | exact | exact | exact |
 | `exec-bit` | exact | exact | exact | exact | exact | exact | exact | exact |
-| `symlink` | exact | **silent-corruption** † | exact | exact | exact | exact | exact | exact |
+| `symlink` | exact | exact | exact | exact | exact | exact | exact | exact |
 | `nul-byte` | exact | exact | exact | exact | exact | exact | exact | exact |
 | `empty` | clean-reject | clean-reject | clean-reject | clean-reject | clean-reject | clean-reject | clean-reject | clean-reject |
 
@@ -30,8 +30,8 @@ On a crash, (agent step: ...) gives what the host agent's own step made of it.
 
 | tool | exact | clean-reject | documented-normalisation | silent-corruption | dirty-reject | crash | fixed |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `openhands-apply-patch` | 6 | 2 | 0 | 2 | 0 | 2 | 8 |
-| `openhands-file-editor` | 8 | 1 | 0 | 3 | 0 | 0 | 9 |
+| `openhands-apply-patch` | 7 | 4 | 0 | 1 | 0 | 0 | 11 |
+| `openhands-file-editor` | 10 | 1 | 0 | 1 | 0 | 0 | 11 |
 | `aider-editblock` | 5 | 2 | 2 | 3 | 0 | 0 | 9 |
 | `aider-udiff` | 6 | 3 | 2 | 1 | 0 | 0 | 11 |
 | `swe-agent-str-replace-editor` | 7 | 2 | 0 | 3 | 0 | 0 | 9 |
@@ -43,26 +43,21 @@ On a crash, (agent step: ...) gives what the host agent's own step made of it.
 
 | tool | project | release | pinned by |
 |---|---|---|---|
-| `openhands-apply-patch` | OpenHands software-agent-sdk | openhands-tools 1.49.6 | `openhands_tools-1.49.6-py3-none-any.whl` sha256 `11e57a6635fd93c9…` |
-| `openhands-file-editor` | OpenHands software-agent-sdk | openhands-tools 1.49.6 | `openhands_tools-1.49.6-py3-none-any.whl` sha256 `11e57a6635fd93c9…` |
+| `openhands-apply-patch` | OpenHands software-agent-sdk | openhands-tools 1.68.0 | `openhands_tools-1.68.0-py3-none-any.whl` sha256 `d6f7802b6dd0900a…` |
+| `openhands-file-editor` | OpenHands software-agent-sdk | openhands-tools 1.68.0 | `openhands_tools-1.68.0-py3-none-any.whl` sha256 `d6f7802b6dd0900a…` |
 | `aider-editblock` | aider | aider-chat 0.86.2 | `aider_chat-0.86.2-py3-none-any.whl` sha256 `64f6a0c66c9f4633…` |
 | `aider-udiff` | aider | aider-chat 0.86.2 | `aider_chat-0.86.2-py3-none-any.whl` sha256 `64f6a0c66c9f4633…` |
 | `swe-agent-str-replace-editor` | SWE-agent | SWE-agent 1.1.0 | git `0f3acafacabc`, archive sha256 `385d29b3916097ac…` |
-| `cline-editor` | cline | @cline/core 0.0.86 | npm lockfile; tarball integrity `sha512-+9xaL9ojfPXB4ywj…` |
-| `cline-apply-patch` | cline | @cline/core 0.0.86 | npm lockfile; tarball integrity `sha512-+9xaL9ojfPXB4ywj…` |
-| `goose-edit` | goose | goose 1.52.0 | git `302b60806639`, archive sha256 `fe57cf8d5f795c4b…` |
+| `cline-editor` | cline | @cline/core 0.2.2 | npm lockfile; tarball integrity `sha512-8itKxSkfy5XEGXXw…` |
+| `cline-apply-patch` | cline | @cline/core 0.2.2 | npm lockfile; tarball integrity `sha512-8itKxSkfy5XEGXXw…` |
+| `goose-edit` | goose | goose 1.63.0 | git `b36eb94b2627`, archive sha256 `30edca24e78d1f65…` |
 
 ## Cells that are not exact or clean-reject
 
 | tool | hazard | class | what changed | what the tool said | observed sha256 |
 |---|---|---|---|---|---|
-| `openhands-apply-patch` | `crlf` | silent-corruption | CRLF count 3 -> 0 | Done! | `0ad9b79c35626feb` |
 | `openhands-apply-patch` | `mixed-eol` | silent-corruption | CRLF count 2 -> 0 | Done! | `0ad9b79c35626feb` |
-| `openhands-apply-patch` | `utf16le-bom` | crash | edit not applied | UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte | `ca5347d3b2291e79` |
-| `openhands-apply-patch` | `latin1` | crash | edit not applied | UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9 in position 5: invalid continuation byte | `5c6341bb0152b7a1` |
-| `openhands-file-editor` | `crlf` | silent-corruption | CRLF count 3 -> 0 | The file <workdir>/target.txt has been edited. Here's the result of running `cat -n` on a snippet of <workdir>… | `0ad9b79c35626feb` |
-| `openhands-file-editor` | `mixed-eol` | silent-corruption | CRLF count 2 -> 0 | The file <workdir>/target.txt has been edited. Here's the result of running `cat -n` on a snippet of <workdir>… | `0ad9b79c35626feb` |
-| `openhands-file-editor` | `symlink` | silent-corruption | symlink replaced by a regular file; link target not edited | The file <workdir>/link.txt has been edited. Here's the result of running `cat -n` on a snippet of <workdir>/l… | `fef954a88cb44886` |
+| `openhands-file-editor` | `mixed-eol` | silent-corruption | CRLF count 2 -> 3 | The file <workdir>/target.txt has been edited. Here's the result of running `cat -n` on a snippet of <workdir>… | `f39c25beb2cb5b27` |
 | `aider-editblock` | `crlf` | documented-normalisation | CRLF count 3 -> 0 | Applied edit to target.txt | `0ad9b79c35626feb` |
 | `aider-editblock` | `mixed-eol` | documented-normalisation | CRLF count 2 -> 0 | Applied edit to target.txt | `0ad9b79c35626feb` |
 | `aider-editblock` | `utf16le-bom` | silent-corruption | edit not applied | not sent to the model; terminal only: <workdir>/target.txt: 'utf-8' codec can't decode byte 0xff in position 0… | `ca5347d3b2291e79` |
@@ -83,10 +78,8 @@ Each cell reproduces with
 
 ### Notes
 
-- `openhands-apply-patch` / `utf16le-bom`: replayed through the host agent's own step, the result is `error`: AgentErrorEvent: Error executing tool 'apply_patch': 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
-- `openhands-apply-patch` / `latin1`: replayed through the host agent's own step, the result is `error`: AgentErrorEvent: Error executing tool 'apply_patch': 'utf-8' codec can't decode byte 0xe9 in position 5: invalid continuation byte
 - `aider-editblock`: on `utf16le-bom` and `latin1` the file is untouched; the decode error goes to the terminal, not to the model, and the edit is returned as made. aider never shows such a file to the model: building the prompt drops it from the chat (aider-chat 0.86.2, `aider/coders/base_coder.py:604`, "Dropping … from the chat."), so the defect is reachable only when a model edits a file it was never shown.
-- `cline-apply-patch`: `mixed-eol` is intended upstream. The doc comment on `detectLineEnding` in the shipped package (`@cline/core` 0.0.86, `dist/extensions/tools/executors/line-endings.d.ts`) says: "any surviving `"\r\n"` — wherever it sits — should pull such a file back to CRLF"; the change came in cline PR #13512. The model is not told, and the user documentation does not say so.
+- `cline-apply-patch`: `mixed-eol` is intended upstream. The doc comment on `detectLineEnding` in the shipped package (`@cline/core` 0.2.2, `dist/extensions/tools/executors/line-endings.d.ts`) says: "any surviving `"\r\n"` — wherever it sits — should pull such a file back to CRLF"; the change came in cline PR #13512. The model is not told, and the user documentation does not say so.
 - `aider-editblock` / `crlf`, `mixed-eol`: documented `eol-lf` — "--line-endings: Line endings to use when writing files (default: platform)" (aider-chat 0.86.2, aider/args.py and website/docs/config/options.md; platform is LF on Linux)
 - `aider-udiff` / `crlf`, `mixed-eol`: documented `eol-lf` — "--line-endings: Line endings to use when writing files (default: platform)" (aider-chat 0.86.2, aider/args.py and website/docs/config/options.md; platform is LF on Linux)
 

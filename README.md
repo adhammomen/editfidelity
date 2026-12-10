@@ -12,24 +12,22 @@ loopback.
 | hazard | `openhands-apply-patch` | `openhands-file-editor` | `aider-editblock` | `aider-udiff` | `swe-agent-str-replace-editor` | `cline-editor` | `cline-apply-patch` | `goose-edit` |
 |---|---|---|---|---|---|---|---|---|
 | `lf` | exact | exact | exact | exact | exact | exact | exact | exact |
-| `crlf` | **silent-corruption** † | **silent-corruption** † | documented-normalisation | documented-normalisation | **silent-corruption** † | exact | exact | exact |
+| `crlf` | exact | exact | documented-normalisation | documented-normalisation | **silent-corruption** † | exact | exact | exact |
 | `mixed-eol` | **silent-corruption** † | **silent-corruption** † | documented-normalisation | documented-normalisation | **silent-corruption** † | exact | **silent-corruption** † | exact |
 | `utf8-bom` | clean-reject | exact | clean-reject | exact | exact | exact | exact | exact |
-| `utf16le-bom` | **crash** † (agent step: error) | exact | **silent-corruption** † | clean-reject | clean-reject | clean-reject | clean-reject | clean-reject |
-| `latin1` | **crash** † (agent step: error) | exact | **silent-corruption** † | clean-reject | exact | **silent-corruption** † | **silent-corruption** † | clean-reject |
+| `utf16le-bom` | clean-reject | exact | **silent-corruption** † | clean-reject | clean-reject | clean-reject | clean-reject | clean-reject |
+| `latin1` | clean-reject | exact | **silent-corruption** † | clean-reject | exact | **silent-corruption** † | **silent-corruption** † | clean-reject |
 | `no-final-newline` | exact | exact | **silent-corruption** † | **silent-corruption** † | exact | exact | exact | exact |
 | `tabs` | exact | exact | exact | exact | **silent-corruption** † | exact | exact | exact |
 | `exec-bit` | exact | exact | exact | exact | exact | exact | exact | exact |
-| `symlink` | exact | **silent-corruption** † | exact | exact | exact | exact | exact | exact |
+| `symlink` | exact | exact | exact | exact | exact | exact | exact | exact |
 | `nul-byte` | exact | exact | exact | exact | exact | exact | exact | exact |
 | `empty` | clean-reject | clean-reject | clean-reject | clean-reject | clean-reject | clean-reject | clean-reject | clean-reject |
 <!-- END matrix -->
 
 Defects are in bold. † marks a cell that is not in the tool's fixed list (see
-[The regression rule](#the-regression-rule)). Both `crash` cells are caught one level up by
-the OpenHands agent's own step, which hands the model an error; the file is untouched.
-(agent step: error) records that. The two `aider-editblock` cells on `utf16le-bom` and
-`latin1` leave the file untouched too: the error goes to the terminal, not to the model, and
+[The regression rule](#the-regression-rule)). The two `aider-editblock` cells on `utf16le-bom`
+and `latin1` leave the file untouched: the error goes to the terminal, not to the model, and
 aider reports the edit as made. Every cell, with the tool's own message, the
 observed sha256 and a one-line reproducer, is in [results/cells.json](results/cells.json).
 [results/matrix.md](results/matrix.md) is generated from it: the matrix, per-tool counts, the
@@ -52,13 +50,18 @@ class so a reader can decide. `silent-corruption`, `dirty-reject` and `crash` ar
 `crash` is only a crash if the exception escapes the tool's own error channel; where the host
 agent converts it into an error the model sees, the matrix notes say so.
 
-## What it found, on the pinned releases (measured 2026-09-27)
+## What it found, on the pinned releases (measured 2026-12-10)
 
-- **OpenHands** (openhands-tools 1.49.6): `apply_patch` and `file_editor` both rewrite a CRLF
-  file to LF and report success. `apply_patch` lets `UnicodeDecodeError` escape on Latin-1 and
-  UTF-16 files (the agent step turns it into an error event; the file is untouched).
-  `file_editor` editing through a symlink replaces the link with a regular file and leaves the
-  target unedited (open upstream PR OpenHands/software-agent-sdk#5097 addresses this).
+Every pin is the newest release on that date. aider and SWE-agent had no newer release than
+the first measurement (2026-09-27) and re-measure byte-identically.
+
+- **OpenHands** (openhands-tools 1.68.0): `apply_patch` and `file_editor` both rewrite a file
+  with mixed line endings and report success: `apply_patch` keeps CRLF only for a file whose
+  every line ending is CRLF, so the mixed file becomes LF, and `file_editor` follows the first
+  line, so it becomes all CRLF. Since 1.49.6, both keep a CRLF file CRLF, `apply_patch` rejects
+  Latin-1 and UTF-16 files through its own error channel instead of letting
+  `UnicodeDecodeError` escape, and `file_editor` edits through a symlink to its target instead
+  of replacing the link with a regular file.
 - **aider** (aider-chat 0.86.2): both formats add a final newline to a file that had none.
   Many tools apply that convention on purpose; it is a defect here only because the edit did
   not ask for it. The edit-block format, on a file it cannot decode, prints the error to the
@@ -68,11 +71,11 @@ agent converts it into an error the model sees, the matrix notes say so.
   documented (`--line-endings`, default platform).
 - **SWE-agent** (SWE-agent 1.1.0): `str_replace_editor` rewrites CRLF to LF, and expands every
   tab in the file to spaces, including lines the edit did not touch.
-- **cline** (@cline/core 0.0.86): `editor` and `apply_patch` decode a Latin-1 file as UTF-8 and
+- **cline** (@cline/core 0.2.2): `editor` and `apply_patch` decode a Latin-1 file as UTF-8 and
   write it back with U+FFFD in place of the undecodable byte. `apply_patch` makes a mixed-EOL
   file uniformly CRLF; upstream intends this, but neither the model nor the user documentation
   is told, so it stays `silent-corruption` with the upstream statement quoted in the notes.
-- **goose** (goose 1.52.0): `edit` is exact or a clean reject on every hazard.
+- **goose** (goose 1.63.0): `edit` is exact or a clean reject on every hazard.
 
 ## Quickstart
 
@@ -92,7 +95,7 @@ pytest
 Measuring a tool yourself installs its pinned release into the git-ignored `work/` directory
 (network is needed for the install only), then drives it. The Python tools need `python3.12`
 on PATH, cline needs Node 22.x, and goose needs cargo with rustup, which fetches goose's pinned
-toolchain; a cold goose build takes about nine minutes.
+toolchain; a cold goose build takes 10 to 20 minutes.
 
 ```sh
 editfidelity install openhands        # also: aider, swe-agent, cline (Node 22), goose (cargo)
@@ -109,11 +112,11 @@ new cells in `results/cells.json`; `editfidelity report` regenerates the matrix 
 
 | tool | project | release | pinned by |
 |---|---|---|---|
-| `openhands-apply-patch`, `openhands-file-editor` | OpenHands software-agent-sdk | openhands-tools 1.49.6 | wheel sha256 in `tools/MANIFEST.toml`; hashed lock `tools/locks/openhands.txt` |
+| `openhands-apply-patch`, `openhands-file-editor` | OpenHands software-agent-sdk | openhands-tools 1.68.0 | wheel sha256 in `tools/MANIFEST.toml`; hashed lock `tools/locks/openhands.txt` |
 | `aider-editblock`, `aider-udiff` | aider | aider-chat 0.86.2 | wheel sha256; hashed lock `tools/locks/aider.txt` |
 | `swe-agent-str-replace-editor` | SWE-agent | SWE-agent 1.1.0 | tag commit `0f3acafacabc` and release archive sha256 |
-| `cline-editor`, `cline-apply-patch` | cline | @cline/core 0.0.86 | npm lockfile `tools/locks/cline/package-lock.json` (integrity hashes) |
-| `goose-edit` | goose | goose 1.52.0 | tag commit `302b60806639` and archive sha256; built with `cargo --locked` |
+| `cline-editor`, `cline-apply-patch` | cline | @cline/core 0.2.2 | npm lockfile `tools/locks/cline/package-lock.json` (integrity hashes) |
+| `goose-edit` | goose | goose 1.63.0 | tag commit `b36eb94b2627` and archive sha256; built with `cargo --locked` |
 
 No upstream source is committed. Each tool runs in its own environment; the corpus, the
 classifier and the report have no runtime dependencies.
@@ -137,7 +140,7 @@ classifier and the report have no runtime dependencies.
 ## The regression rule
 
 Every cell that is safe on the pinned release is listed under `fixed` in
-[tools/MANIFEST.toml](tools/MANIFEST.toml) (79 of 96). A fixed cell must stay safe: `run`
+[tools/MANIFEST.toml](tools/MANIFEST.toml) (84 of 96). A fixed cell must stay safe: `run`
 and `report --check` fail on a fixed cell that becomes `silent-corruption`, `dirty-reject` or
 `crash`. `report --check` also fails on a (tool, hazard) pair with no cell and on a safe cell
 missing from `fixed`, and recomputes each cell's class from its own hashes, differences and
