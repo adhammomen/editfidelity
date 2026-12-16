@@ -182,9 +182,6 @@ pytest
 
 ## Status
 
-`adhammomen` in the quickstart's clone URL and in `pyproject.toml` is a placeholder; it is filled
-in with the publishing account at the push.
-
 Developed privately; published as a single squashed commit.
 
 ## License

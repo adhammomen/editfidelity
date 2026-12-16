@@ -72,11 +72,9 @@ def test_readme_states_the_fixed_and_cell_counts() -> None:
     assert (int(stated.group(1)), int(stated.group(2))) == (fixed, len(cells))
 
 
-#: Until the push, the clone URL carries this placeholder and the README's status section says so;
-#: after it, a real URL and no placeholder anywhere. Never a mix.
-PLACEHOLDER = "adhammomen"
-PLACEHOLDER_URL = f"https://github.com/{PLACEHOLDER}/editfidelity"
-PUBLISHED_URL_RE = re.compile(r"https://github\.com/[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/editfidelity")
+#: The published repository. The README quickstart and pyproject.toml must both point here.
+PUBLISHED_URL = "https://github.com/adhammomen/editfidelity"
+#: Wording of the pre-publication note; it must not come back.
 PLACEHOLDER_NOTE = "is a placeholder; it is filled"
 #: Shapes a left-over template token takes. This file defines them and is not scanned for them.
 PLACEHOLDER_TOKEN_RE = re.compile(
@@ -84,14 +82,6 @@ PLACEHOLDER_TOKEN_RE = re.compile(
     r"|\byour[-_](?:account|user(?:name)?|org)\b|\bOWNER/REPO\b",
     re.I,
 )
-
-
-def _placeholder_lines(placeholder_url: bool) -> frozenset[str]:
-    """The only lines that may carry the placeholder: the clone command, the package URL, the
-    status note. None once the URL is filled in."""
-    if not placeholder_url:
-        return frozenset()
-    return frozenset({f"git clone {PLACEHOLDER_URL}", f'Repository = "{PLACEHOLDER_URL}"'})
 
 
 def test_repository_url_has_one_source_of_truth() -> None:
@@ -104,16 +94,9 @@ def test_repository_url_has_one_source_of_truth() -> None:
     assert url == project["urls"]["Repository"], (
         f"README clones {url} but pyproject.toml says {project['urls']['Repository']}"
     )
-    placeholder_url = url == PLACEHOLDER_URL
-    assert placeholder_url or PUBLISHED_URL_RE.fullmatch(url), f"not this repository: {url}"
+    assert url == PUBLISHED_URL, f"not this repository: {url}"
+    assert PLACEHOLDER_NOTE not in readme, "the README still calls the published URL a placeholder"
 
-    notes = [line for line in readme.splitlines() if PLACEHOLDER_NOTE in line]
-    if placeholder_url:
-        assert len(notes) == 1 and PLACEHOLDER in notes[0], "the placeholder URL is not explained"
-    else:
-        assert not notes, "the URL is filled in but the README still calls it a placeholder"
-
-    allowed = _placeholder_lines(placeholder_url)
     stray = [
         f"{path.relative_to(ROOT)}:{lineno}: {match.group(0)}"
         for path in _shipped_files()
@@ -122,10 +105,6 @@ def test_repository_url_has_one_source_of_truth() -> None:
             path.read_text(encoding="utf-8", errors="replace").splitlines(), 1
         )
         for match in PLACEHOLDER_TOKEN_RE.finditer(line)
-        if not (
-            match.group(0) == PLACEHOLDER
-            and (line.strip() in allowed or (placeholder_url and PLACEHOLDER_NOTE in line))
-        )
     ]
     assert not stray, f"placeholder tokens left in shipped files: {stray}"
 
